@@ -3,13 +3,22 @@
 import Data from "@/components/ui/Data"
 import UserForm from "@/components/ui/user-input-form"
 import SaveItemToDB from "@/lib/SaveItemToDb";
+import { FormType } from "@/models/formSchema.model";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { _ZodBoolean, boolean } from "zod";
 
 export type Status = 'pending' | 'in-progress' | 'completed';
 export type Priority = 'low' | 'meduim' | 'high';
+
+type getItemApiResponse = {
+   success: boolean;
+   message: string;
+   errorCode?: string;
+   payload?: ItemsType[];
+}
 
 export interface ItemsType {
      _id?: string;
@@ -20,6 +29,18 @@ export interface ItemsType {
      dueDate: string;
     }
 
+    export type deleteApiResponse  = {
+      success: boolean;
+      message: string;
+      errorCode?: string;
+    }
+
+    export type updateApiResponse = {
+      success: boolean;
+      message: string;
+      errorCode?: string;
+      payload?: ItemsType
+    }
 
 
 export default function Dashboard() {
@@ -37,9 +58,10 @@ export default function Dashboard() {
   const fetchItems = async() => {
     setLoading(true);
     try {
-      const res = await axios.get(`/api/get-items?userId=${session?.user?.id}`);
-      if(res.data.success){
-        setItems(res.data.payload);
+      const apiRes = await axios.get<getItemApiResponse>(`/api/get-items?userId=${session?.user?.id}`);
+      const res: getItemApiResponse = apiRes.data;
+      if(res?.success && res?.payload){
+        setItems(res.payload);
       }
     } catch (error) {
       console.log("Error fetching items:- ", error);
@@ -50,32 +72,48 @@ export default function Dashboard() {
   }
 
   const handleSubmit = async(value: ItemsType) => {
-    console.log("Value:- ", value);
-    SaveItemToDB(value, session?.user.id || "")
-    .then((res) => {
+    // .then((res) => {
+      try{
+      const res = await SaveItemToDB(value, session?.user.id || "")
+      if(!res || !res?.success) {
+        toast.error("No data found");
+        return;
+      }
       if(res?.success){
       toast.success(res.message);
+      toast.success(res.message);
       // add the new item with its id from db
-      setItems((prev) => [res.payload, ...prev]);
+      setItems((prev) => [{
+        ...res.payload,
+        _id: res.payload._id 
+    }, ...prev]);
       return;
-    }
-    })
-    .catch((error) => {
-      console.log("Error Saving the item data to the db.");
-      toast.error(error.message);
-      return;
-    })
+       }
+     }
+    catch(error) {
+      if(error instanceof Error){
+        console.log("Error Saving the item data to the db.");
+        toast.error(error.message);
+        return;
+      }else{
+        console.log("Error Saving the item data to the db.");
+        toast.error('Internal Error.');
+        return;
+      }
     
   }
-
+  }
   const handleDelete = async(itemId: string) => {
     try {
-      const res = await axios.delete('/api/delete-item', {
-        data: { itemId, userId: session?.user?.id }
+      const res = await axios({
+          method: 'delete',
+          url: '/api/delete-item',
+          data: { itemId, userId: session?.user?.id }
       });
-      if(res.data.success){
-        toast.success("Bug report deleted");
-        setItems((prev) => prev.filter((item) => item._id !== itemId));
+      const result = res.data as unknown as deleteApiResponse;
+      if(result.success){
+          toast.success("Bug report deleted");
+          setItems((prev) => prev.filter((item) => item._id !== itemId));
       }
     } catch (error) {
       console.log("Error deleting item:- ", error);
@@ -90,9 +128,10 @@ export default function Dashboard() {
         userId: session?.user?.id,
         ...updatedData
       });
-      if(res.data.success){
+      const result = res.data as unknown as updateApiResponse;
+      if(result.success){
         toast.success("Bug report updated");
-        setItems((prev) => prev.map((item) => item._id === itemId ? res.data.payload : item));
+        setItems((prev) => prev.map((item) => item._id === itemId ? (result.payload ?? item) : item));
       }
     } catch (error) {
       console.log("Error updating item:- ", error);

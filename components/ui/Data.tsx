@@ -10,7 +10,7 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 import { Input } from "@/components/ui/input";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Select,
   SelectContent,
@@ -60,6 +60,8 @@ export default function Data({ items, onDelete, onUpdate }: DataProps) {
   // which item is currently being edited
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<Partial<ItemsType>>({});
+
+  
 
   const startEdit = (item: ItemsType) => {
     setEditingId(item._id || null);
@@ -153,8 +155,12 @@ export default function Data({ items, onDelete, onUpdate }: DataProps) {
               </div>
             </div>
             <div className="flex gap-2 pt-1">
-              <Button size="sm" onClick={() => saveEdit(item._id!)}>Save</Button>
-              <Button size="sm" variant="outline" onClick={cancelEdit}>Cancel</Button>
+              <Button 
+              className="hover:cursor-pointer"
+              size="sm" onClick={() => saveEdit(item._id!)}>Save</Button>
+              <Button 
+              className="hover:cursor-pointer"
+              size="sm" variant="outline" onClick={cancelEdit}>Cancel</Button>
             </div>
           </div>
         ) : (
@@ -178,11 +184,16 @@ export default function Data({ items, onDelete, onUpdate }: DataProps) {
               )}
             </ItemContent>
             <ItemActions className="w-full justify-end">
-              <Button variant="outline" size="sm" onClick={() => startEdit(item)}>
+              <Button 
+              className="hover:cursor-pointer"
+              variant="outline" 
+              size="sm" 
+              onClick={() => startEdit(item)}>
                 Edit
               </Button>
               <Button 
                 variant="destructive" 
+                className="hover:cursor-pointer"
                 size="sm" 
                 onClick={() => onDelete(item._id!)}
               >

@@ -36,16 +36,19 @@ import {
 } from "@/components/ui/select"
 import { DatePickerDemo } from "../DatePicker"
 
-const formSchema = z.object({
-  title: z
-    .string()
-    .min(5, "Bug title must be at least 5 characters.")
-    .max(32, "Bug title must be at most 32 characters."),
-  description: z
-    .string()
-    .min(20, "Description must be at least 20 characters.")
-    .max(100, "Description must be at most 100 characters."),
-})
+export const formSchema = z.object({
+    title: z
+        .string()
+        .min(5, "Bug title must be at least 5 characters.")
+        .max(32, "Bug title must be at most 32 characters."),
+    description: z
+        .string()
+        .min(20, "Description must be at least 20 characters.")
+        .max(100, "Description must be at most 100 characters."),
+    status: z.enum(['pending', 'in-progress', 'completed']),
+    priority: z.enum(['low', 'meduim', 'high']),  // keeping your typo "meduim" to match the type
+    dueDate: z.string(),
+});
 
 const UserForm = ({ handleSubmit } : { handleSubmit : (value: ItemsType) => void;}) => {
   const [date, setDate] = React.useState<Date | undefined>(undefined)
@@ -209,10 +212,10 @@ const UserForm = ({ handleSubmit } : { handleSubmit : (value: ItemsType) => void
       </CardContent>
       <CardFooter>
         <Field orientation="horizontal">
-          <Button type="button" variant="outline" onClick={() => { form.reset(); setDate(undefined); }}>
+          <Button type="button" variant="outline" onClick={() => { form.reset(); setDate(undefined); }} className="hover:cursor-pointer">
             Reset
           </Button>
-          <Button type="submit" form="bug-report-form">
+          <Button type="submit" form="bug-report-form" className="hover:cursor-pointer">
             Submit
           </Button>
         </Field>

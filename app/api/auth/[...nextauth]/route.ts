@@ -22,12 +22,13 @@ export const authOptions: NextAuthOptions = {
            if(!credentials) return null;
            const user = await User.findOne({ email: credentials.email });
            if(!user){
-            return null;
+            throw new Error("NO_USER")
            }
           const isValidPass = await bcrypt.compare(credentials.password, user.password);
 
-          if(!isValidPass) return null
-
+          if(!isValidPass) {
+            throw new Error("WRONG_PASSWORD")
+          }
           return {
             id: user._id.toString(),
             email: user.email,

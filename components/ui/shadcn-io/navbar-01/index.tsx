@@ -194,7 +194,7 @@ export const Navbar01 = React.forwardRef<HTMLElement, Navbar01Props>(
                       <NavigationMenuItem key={index} className="w-full">
                         <Link
                         href={link.href}
-                        onClick={() => {link.active = true; console.log("something:- ", link.href)}}
+                        onClick={() => {link.active = true;}}
                           className={cn(
                             "flex w-full items-center rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground cursor-pointer no-underline",
                             link.active 

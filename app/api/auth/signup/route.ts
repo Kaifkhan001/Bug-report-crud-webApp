@@ -6,13 +6,11 @@ import { connectDB } from "@/lib/db";
 
 export async function POST(req: NextRequest){
     try {
-        console.log("Iniside the route.ts");
         await connectDB();
         // extract details from the req
         const data = await req.json();
         // validate that
         const result = UserSignupValidation.safeParse(data);
-        console.log("Data:- ");
         if(!result.success){
             return NextResponse.json({
                 success: false,
@@ -42,8 +40,7 @@ export async function POST(req: NextRequest){
         return NextResponse.json({
             success: true,
             message: "User gets Registered Successfully",
-            errorCode: "REGISTRATION_SUCCESSFULL",
-            data: {
+            payload: {
                 id: newUser._id,
                 name: newUser.name
             }

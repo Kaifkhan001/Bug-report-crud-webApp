@@ -2,6 +2,8 @@ import mongoose from "mongoose";
 
 const MONGODB_URI = process.env.MONGODB_URI!;
 
+if(!MONGODB_URI) throw new Error("Credentials missing for backend services.")
+
 export async function connectDB(){
     console.log("Inside mongodb connection.");
     try {

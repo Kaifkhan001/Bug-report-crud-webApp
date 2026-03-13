@@ -7,7 +7,15 @@ import SignupUser from "@/lib/SignupUser";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
 
-
+export type ApiResponse = {
+  success: boolean
+  message: string;
+  errorCode?: string;
+  payload?: {
+    id: string;
+    name: string;
+  }
+}
 
 export default function Page() {
   const router = useRouter();
@@ -24,11 +32,14 @@ export default function Page() {
       toast.error("Password isn't matching");
       return;
     }
-    SignupUser({name: UserData.name, email: UserData.email, password: UserData.password})
-    .then(async (res) => {
+    try{
       setIsLoading(true);
-      console.log("Res:- ", res);
-      if(!res.success){
+      if(!UserData){
+        toast.error("No data found from your side.")
+        return;
+      }
+        const res: ApiResponse = await SignupUser({name: UserData.name, email: UserData.email, password: UserData.password})
+      if(!res || !res?.success){
         toast.error(res.message);
         return;
       }
@@ -37,22 +48,28 @@ export default function Page() {
       password: UserData.password,
       redirect: false
     });
-    if(!signinRes?.ok){
-        console.log("Error:- ", res?.error);
-        toast.error("Error, Please try again.");
+    if(!signinRes){
+        console.log("Error loggin user.");
+        toast.error("Invalid Credentials.");
         return;
     }
       toast.success(res.message);
       router.push('/dashboard');
       return;
-    })
-    .catch((error) => {
-      console.log("Error:- ", error);
-      toast.error(error.message);
-      return;
-    }).finally(() => {
+      }
+      catch(error) {
+      if(error instanceof Error){
+        console.log("Error:- ", error);
+        toast.error(error.message);
+        return;
+      }else{
+        console.log("Error:- ", error);
+        return;
+      }
+    }
+    finally {
       setIsLoading(false);
-    })
+    }
   }
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">

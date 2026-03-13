@@ -22,9 +22,16 @@ export default function Page() {
       redirect: false
     });
     if(!res?.ok){
-        console.log("Error:- ", res?.error);
-        toast.error("Error, Please try again.");
+       if(res?.error == "NO_USER"){
+        toast.error("No User found with this credentials.")
         return;
+       }else if(res?.error == "WRONG_PASSWORD"){
+        toast.error("Wrong Signin credentials.")
+        return;
+       }else{
+        toast.error("Something went wrong, Please try again later.")
+        return;
+       }
     }
     toast.success("Logged in Successfully.");
     router.push('/dashboard');
@@ -36,8 +43,6 @@ export default function Page() {
     }finally{
       setIsLoading(false);
     }
-
-    console.log("User data:- ", userLoginData);
   }
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">

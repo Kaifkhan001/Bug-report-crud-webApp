@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/db";
-import Form from "@/models/formSchema.model";
+import Form, { FormType } from "@/models/formSchema.model";
 import { NextRequest, NextResponse } from "next/server";
 
 // GET - fetch all bug reports for a user
@@ -17,7 +17,7 @@ export async function GET(req: NextRequest){
             }, { status: 400 });
         }
 
-        const items = await Form.find({ user: userId }).sort({ createdAt: -1 });
+        const items: FormType[] = await Form.find({ user: userId }).sort({ createdAt: -1 });
 
         return NextResponse.json({
             success: true,

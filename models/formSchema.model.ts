@@ -1,4 +1,4 @@
-import mongoose, { Schema } from 'mongoose';
+import mongoose, { Schema, InferSchemaType } from 'mongoose';
 
 const formSchema = new Schema({
       title: {
@@ -37,6 +37,8 @@ const formSchema = new Schema({
 
 
 const Form = mongoose.models.Form || mongoose.model("Form", formSchema);
+
+export type FormType = InferSchemaType<typeof formSchema>
 
 
 export default Form;
